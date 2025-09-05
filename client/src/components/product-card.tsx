@@ -25,6 +25,8 @@ export default function ProductCard({ product, currency, showActions = true, cus
   const [, setLocation] = useLocation();
 
   const price = currency === 'BHD' ? parseFloat(product.priceBhd) : parseFloat(product.priceInr);
+  const priceInr = parseFloat(product.priceInr);
+  const priceBhd = parseFloat(product.priceBhd);
   const isInCartAlready = isInCart(product.id);
   const cartQuantity = getItemQuantity(product.id);
 
@@ -177,9 +179,20 @@ Could you please provide more details?`;
 
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs sm:text-sm font-bold text-primary" data-testid={`product-price-${product.id}`}>
-                {customDisplayPrice || formatPrice(price, currency)}
-              </p>
+              {customDisplayPrice ? (
+                <p className="text-xs sm:text-sm font-bold text-primary" data-testid={`product-price-${product.id}`}>
+                  {customDisplayPrice}
+                </p>
+              ) : (
+                <div className="space-y-0.5">
+                  <p className="text-xs sm:text-sm font-bold text-primary" data-testid={`product-price-inr-${product.id}`}>
+                    ₹{priceInr.toLocaleString('en-IN')}
+                  </p>
+                  <p className="text-[8px] sm:text-[10px] font-medium text-gray-600" data-testid={`product-price-bhd-${product.id}`}>
+                    BD {priceBhd.toLocaleString('en-BH', { minimumFractionDigits: 3 })}
+                  </p>
+                </div>
+              )}
               {product.stock > 0 && product.stock <= 5 && (
                 <p className="text-[8px] sm:text-[10px] text-black">
                   Only {product.stock} left

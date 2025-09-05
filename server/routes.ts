@@ -447,6 +447,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint to get all products (including inactive ones)
+  app.get("/api/admin/products", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const { category } = req.query;
+      let products;
+
+      if (category && typeof category === 'string') {
+        products = await storage.getProductsByCategory(category);
+      } else {
+        products = await storage.getAllProductsForAdmin();
+      }
+
+      res.json(products);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
   app.get("/api/products/:id", async (req, res) => {
     try {
       const product = await storage.getProduct(req.params.id);

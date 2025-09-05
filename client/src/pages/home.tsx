@@ -54,30 +54,53 @@ import newArrivalsBackgroundNew from '@assets/new_arrivals_bg.png';
 // Ultra-Premium Royal Secondary Home Page Component
 function RoyalSecondaryHomePage({ 
   allProducts, 
-  selectedCurrency 
+  selectedCurrency,
+  homeSections 
 }: { 
   allProducts: Product[];
   selectedCurrency: Currency;
+  homeSections?: HomeSectionWithItems[];
 }) {
-  // Get featured products for royal display
+  // Get products specifically added to secondary home page
+  const secondaryHomeSection = useMemo(() => 
+    homeSections?.find(section => 
+      section.title === 'Secondary Home Page' && section.layoutType === 'royal'
+    ), 
+    [homeSections]
+  );
+
+  const secondaryPageProducts = useMemo(() => 
+    secondaryHomeSection?.items?.map(item => item.product) || [], 
+    [secondaryHomeSection]
+  );
+
+  // Fallback to featured products if no secondary page products are configured
   const featuredProducts = useMemo(() => 
-    allProducts.filter(product => product.isFeatured).slice(0, 12), 
-    [allProducts]
+    secondaryPageProducts.length > 0 ? 
+      secondaryPageProducts.slice(0, 12) : 
+      allProducts.filter(product => product.isFeatured).slice(0, 12), 
+    [secondaryPageProducts, allProducts]
   );
 
   const newArrivals = useMemo(() => 
-    allProducts.filter(product => product.isNewArrival).slice(0, 8), 
-    [allProducts]
+    secondaryPageProducts.length > 0 ? 
+      secondaryPageProducts.filter(product => product.isNewArrival).slice(0, 8) :
+      allProducts.filter(product => product.isNewArrival).slice(0, 8), 
+    [secondaryPageProducts, allProducts]
   );
 
   const goldProducts = useMemo(() => 
-    allProducts.filter(product => product.metalType === 'GOLD').slice(0, 6), 
-    [allProducts]
+    secondaryPageProducts.length > 0 ?
+      secondaryPageProducts.filter(product => product.metalType === 'GOLD').slice(0, 6) :
+      allProducts.filter(product => product.metalType === 'GOLD').slice(0, 6), 
+    [secondaryPageProducts, allProducts]
   );
 
   const diamondProducts = useMemo(() => 
-    allProducts.filter(product => product.metalType === 'DIAMOND').slice(0, 6), 
-    [allProducts]
+    secondaryPageProducts.length > 0 ?
+      secondaryPageProducts.filter(product => product.metalType === 'DIAMOND').slice(0, 6) :
+      allProducts.filter(product => product.metalType === 'DIAMOND').slice(0, 6), 
+    [secondaryPageProducts, allProducts]
   );
 
   return (

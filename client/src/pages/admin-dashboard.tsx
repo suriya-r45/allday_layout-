@@ -156,7 +156,7 @@ function ProductListDialog({
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/products'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/products'] });
       toast({ 
         title: "Success", 
         description: "Product status updated successfully" 
@@ -597,9 +597,9 @@ export default function AdminDashboard() {
   }, [location]);
 
   const { data: products = [] } = useQuery<Product[]>({
-    queryKey: ['/api/products'],
+    queryKey: ['/api/admin/products'],
     queryFn: async () => {
-      const response = await fetch('/api/products', {
+      const response = await fetch('/api/admin/products', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
